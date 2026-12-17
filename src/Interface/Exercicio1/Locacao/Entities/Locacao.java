@@ -1,5 +1,7 @@
 package Interface.Exercicio1.Locacao.Entities;
 
+import Excecoes.Reserva.Model.Exception.DomainException;
+
 import java.time.Duration;
 import java.time.LocalDateTime;
 
@@ -61,11 +63,14 @@ public class Locacao {
         this.valorPorDia = valorPorDia;
     }
 
-    public int periodo(){
+    public int periodo() throws DomainException {
+        if (retirada.isAfter(devolucao)){
+            throw new DomainException("Data de devolução precisa ser maior que a data de retirada.");
+        }
         return (int) Duration.between(retirada, devolucao).toMinutes();
     }
 
-    public Double pagamentoBase(){
+    public Double pagamentoBase() throws DomainException {
         if(periodo() <= 720){
             return Math.ceil((double) periodo() / 60) * valorPorHora;
         } else if (periodo() > 720 && periodo() <= 1440) {
@@ -75,11 +80,11 @@ public class Locacao {
         return Math.ceil((double) periodo() / 1440) * valorPorDia;
     }
 
-    public Double pagamentoTotal(){
+    public Double pagamentoTotal() throws DomainException {
         return pagamentoBase() + taxa();
     }
 
-    public Double taxa(){
+    public Double taxa() throws DomainException {
         if(pagamentoBase() > 100){
             return 0.15 * pagamentoBase();
         }else{
@@ -90,13 +95,29 @@ public class Locacao {
     public String toString(){
         StringBuilder sb = new StringBuilder();
 
-        sb.append(periodo());
+        try {
+            sb.append(periodo());
+        } catch (DomainException e) {
+            throw new RuntimeException(e);
+        }
         sb.append("Pagamento base: ");
-        sb.append(String.format("%.2f%n", pagamentoBase()));
+        try {
+            sb.append(String.format("%.2f%n", pagamentoBase()));
+        } catch (DomainException e) {
+            throw new RuntimeException(e);
+        }
         sb.append("Taxa: ");
-        sb.append(String.format("%.2f%n", taxa()));
+        try {
+            sb.append(String.format("%.2f%n", taxa()));
+        } catch (DomainException e) {
+            throw new RuntimeException(e);
+        }
         sb.append("Pagamento total: ");
-        sb.append(String.format("%.2f%n", pagamentoTotal()));
+        try {
+            sb.append(String.format("%.2f%n", pagamentoTotal()));
+        } catch (DomainException e) {
+            throw new RuntimeException(e);
+        }
 
         return sb.toString();
     }

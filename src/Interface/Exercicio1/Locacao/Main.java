@@ -2,7 +2,6 @@ package Interface.Exercicio1.Locacao;
 
 import Interface.Exercicio1.Locacao.Entities.Locacao;
 
-import java.time.Duration;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.Locale;
